@@ -45,6 +45,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           ExercisesScreen(
             exercises: widget.exercises,
+            sessions: widget.sessions,
             mediaService: widget.mediaService,
           ),
           CalendarScreen(

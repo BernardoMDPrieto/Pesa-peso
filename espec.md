@@ -115,6 +115,23 @@ Login/conta, sincronização e backup [Q29], plataformas-alvo [Q28], navegação
 **Definido**
 - Exibe um gráfico de evolução de carga do exercício selecionado.
 - A fonte de dados são as séries registradas nas sessões (4.5).
+- **[Implementado, provisório — confirmar Q21, Q22 e Q23]** Seção "Evolução" no detalhe do exercício, logo abaixo da mídia:
+  - **Destaques (todo o histórico):** recorde de carga (série mais pesada, com repetições e data; sem carga, recorde de repetições), último treino e em quantos treinos o exercício foi feito.
+  - **Filtro de período:** 1M, 3M, 6M, 1A ou Tudo. Vale para o gráfico e o histórico.
+  - **Métricas, uma por vez:**
+    - Carga: maior carga da sessão.
+    - 1RM estimado: fórmula de Epley, carga × (1 + reps/30).
+    - Volume: soma de carga × reps.
+    - Reps: mais repetições numa série.
+
+    Abre em Carga, ou em Reps se o exercício nunca teve carga.
+  - **Gráfico:**
+    - Linha por data, com o espaçamento proporcional ao tempo.
+    - Variação no período, por exemplo "+10 kg desde 10 de ago.".
+    - Rótulo no último valor e no maior.
+    - Tocar ou arrastar mostra o valor e a data do treino.
+  - **Histórico:** lista do mais recente ao mais antigo, com data, treino, séries e o valor da métrica. Todo número do gráfico aparece também nesta lista.
+  - Sem treinos com o exercício, um aviso explica como a evolução aparece.
 
 **Pendente**
 - Métrica plotada [Q21].

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/exercise_catalog.dart';
 import '../../data/exercises_repository.dart';
+import '../../data/sessions_repository.dart';
 import '../../domain/exercise.dart';
 import '../../media/exercise_media_service.dart';
 import 'exercise_detail_screen.dart';
@@ -14,10 +15,12 @@ class ExercisesScreen extends StatefulWidget {
   const ExercisesScreen({
     super.key,
     required this.exercises,
+    required this.sessions,
     required this.mediaService,
   });
 
   final ExercisesRepository exercises;
+  final SessionsRepository sessions;
   final ExerciseMediaService mediaService;
 
   @override
@@ -47,6 +50,7 @@ class _ExercisesScreenState extends State<ExercisesScreen> {
     Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => ExerciseDetailScreen(
         exercises: widget.exercises,
+        sessions: widget.sessions,
         mediaService: widget.mediaService,
         exerciseId: exercise.id,
       ),

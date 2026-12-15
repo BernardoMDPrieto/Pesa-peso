@@ -9,6 +9,7 @@ import '../../domain/exercise.dart';
 import '../../domain/muscle_group.dart';
 import '../../domain/workout.dart';
 import '../../domain/workout_session.dart';
+import '../exercises/widgets/exercise_progress_sheet.dart';
 import '../exercises/widgets/exercise_thumbnail.dart';
 import '../widgets/muscle_map.dart';
 
@@ -272,6 +273,15 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
                     onRemoveSet: (d) => _removeSet(exercise, d),
                     onToggleDone: _toggleDone,
                     onEdited: () => setState(() {}),
+                    onShowProgress: () => showExerciseProgressSheet(
+                      context,
+                      exercise: exercise,
+                      sessions: widget.sessions,
+                      clock: widget.clock,
+                      note:
+                          'Mostra os treinos já finalizados. As séries de '
+                          'hoje entram aqui quando você finalizar o treino.',
+                    ),
                   );
                 },
               ),
@@ -416,6 +426,7 @@ class _ExerciseCard extends StatelessWidget {
     required this.onRemoveSet,
     required this.onToggleDone,
     required this.onEdited,
+    required this.onShowProgress,
   });
 
   final Exercise exercise;
@@ -424,6 +435,7 @@ class _ExerciseCard extends StatelessWidget {
   final ValueChanged<_SetDraft> onRemoveSet;
   final ValueChanged<_SetDraft> onToggleDone;
   final VoidCallback onEdited;
+  final VoidCallback onShowProgress;
 
   @override
   Widget build(BuildContext context) {
@@ -454,6 +466,12 @@ class _ExerciseCard extends StatelessWidget {
                       ),
                     ],
                   ),
+                ),
+                // Atalho: evolução deste exercício sem sair do treino.
+                IconButton(
+                  tooltip: 'Ver evolução de ${exercise.name}',
+                  icon: const Icon(Icons.show_chart),
+                  onPressed: onShowProgress,
                 ),
               ],
             ),

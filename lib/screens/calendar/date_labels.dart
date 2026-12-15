@@ -72,3 +72,6 @@ String shortDuration(Duration duration) {
   final rest = (minutes % 60).toString().padLeft(2, '0');
   return '${minutes ~/ 60} h $rest min';
 }
+
+/// Data curta para eixos: "14 dez".
+String axisDate(DateTime day) => '${day.day} ${_monthsShort[day.month - 1]}';
