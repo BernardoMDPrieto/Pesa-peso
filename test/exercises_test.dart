@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:pesa_peso/data/exercise_catalog.dart';
 import 'package:pesa_peso/data/exercises_repository.dart';
+import 'package:pesa_peso/data/sessions_repository.dart';
 import 'package:pesa_peso/data/workouts_repository.dart';
 import 'package:pesa_peso/domain/exercise.dart';
 import 'package:pesa_peso/domain/exercise_media.dart';
@@ -43,6 +44,7 @@ Future<ExercisesRepository> _openExercisesTab(WidgetTester tester,
   await tester.pumpWidget(PesaPesoApp(
     workouts: WorkoutsRepository(),
     exercises: repository,
+    sessions: SessionsRepository(),
     mediaService: _media,
   ));
   await tester.tap(find.text('Exercícios'));

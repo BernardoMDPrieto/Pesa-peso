@@ -2,17 +2,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:pesa_peso/data/exercises_repository.dart';
+import 'package:pesa_peso/data/sessions_repository.dart';
 import 'package:pesa_peso/data/workouts_repository.dart';
+import 'package:pesa_peso/domain/exercise.dart';
 import 'package:pesa_peso/domain/workout.dart';
 import 'package:pesa_peso/main.dart';
 
 import 'support/fake_media_service.dart';
 
 PesaPesoApp _app({WorkoutsRepository? workouts}) => PesaPesoApp(
-      workouts: workouts ?? WorkoutsRepository(),
-      exercises: ExercisesRepository(),
-      mediaService: FakeMediaService(),
-    );
+  workouts: workouts ?? WorkoutsRepository(),
+  exercises: ExercisesRepository([
+    for (final id in ['a', 'b', 'c', 'd'])
+      Exercise(id: id, name: id, activation: id),
+  ]),
+  sessions: SessionsRepository(),
+  mediaService: FakeMediaService(),
+);
 
 void main() {
   testWidgets('abre na aba Treinos com estado vazio', (tester) async {

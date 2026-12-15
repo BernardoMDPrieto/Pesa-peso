@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app/theme.dart';
 import 'data/exercise_catalog.dart';
 import 'data/exercises_repository.dart';
+import 'data/sessions_repository.dart';
 import 'data/workouts_repository.dart';
 import 'media/exercise_media_service.dart';
 import 'media/media_storage.dart';
@@ -21,6 +22,7 @@ Future<void> main() async {
   runApp(PesaPesoApp(
     workouts: WorkoutsRepository(),
     exercises: exercises,
+    sessions: SessionsRepository(),
     mediaService: DeviceMediaService(storage),
   ));
 }
@@ -30,11 +32,13 @@ class PesaPesoApp extends StatelessWidget {
     super.key,
     required this.workouts,
     required this.exercises,
+    required this.sessions,
     required this.mediaService,
   });
 
   final WorkoutsRepository workouts;
   final ExercisesRepository exercises;
+  final SessionsRepository sessions;
   final ExerciseMediaService mediaService;
 
   @override
@@ -48,6 +52,7 @@ class PesaPesoApp extends StatelessWidget {
       home: HomeScreen(
         workouts: workouts,
         exercises: exercises,
+        sessions: sessions,
         mediaService: mediaService,
       ),
     );

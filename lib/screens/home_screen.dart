@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/exercises_repository.dart';
+import '../data/sessions_repository.dart';
 import '../data/workouts_repository.dart';
 import '../media/exercise_media_service.dart';
 import 'coming_soon_screen.dart';
@@ -14,11 +15,13 @@ class HomeScreen extends StatefulWidget {
     super.key,
     required this.workouts,
     required this.exercises,
+    required this.sessions,
     required this.mediaService,
   });
 
   final WorkoutsRepository workouts;
   final ExercisesRepository exercises;
+  final SessionsRepository sessions;
   final ExerciseMediaService mediaService;
 
   @override
@@ -34,7 +37,12 @@ class _HomeScreenState extends State<HomeScreen> {
       body: IndexedStack(
         index: _tabIndex,
         children: [
-          WorkoutsScreen(workouts: widget.workouts),
+          WorkoutsScreen(
+            workouts: widget.workouts,
+            exercises: widget.exercises,
+            sessions: widget.sessions,
+            mediaService: widget.mediaService,
+          ),
           ExercisesScreen(
             exercises: widget.exercises,
             mediaService: widget.mediaService,

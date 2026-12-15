@@ -63,6 +63,15 @@ Login/conta, sincronização e backup [Q29], plataformas-alvo [Q28], navegação
 **Definido**
 - Campo **título**.
 - **Lista de exercícios**, selecionados entre os exercícios cadastrados (4.3).
+- **[Implementado, provisório — confirmar Q6, Q7, Q8 e Q9]**
+  - O treino é só a lista: não tem séries, repetições nem carga planejadas.
+  - Título e pelo menos um exercício são obrigatórios.
+  - A ordem conta: entra na ordem em que o usuário marca e pode ser reordenada arrastando pela alça.
+  - O mesmo exercício não se repete no treino.
+  - A escolha é feita numa tela com a busca da biblioteca e marcação múltipla. Se o exercício não existir, ele é criado ali mesmo e já vem marcado.
+  - O treino pode ser editado e excluído: pelo menu da lista ou pelo botão de excluir no formulário.
+  - Ao sair com alterações não salvas, o app pede confirmação.
+  - Um exercício excluído da biblioteca deixa de aparecer e de contar nos treinos.
 
 **Pendente**
 - Se cada exercício do treino tem séries/repetições/carga planejadas ou se é só a lista [Q6].
@@ -112,6 +121,14 @@ Login/conta, sincronização e backup [Q29], plataformas-alvo [Q28], navegação
 - A quantidade de séries é livre, e cada série tem valores próprios. Exemplo: 1ª série 10 kg × 11, 2ª série 15 kg × 8, e assim por diante.
 - Enquanto a sessão estiver ativa, **tudo pode ser modificado** (carga, repetições e séries já registradas).
 - Ao finalizar, a sessão é salva com início, fim e séries.
+- **[Implementado, provisório — confirmar Q11, Q12, Q14, Q18 e Q20]**
+  - Exercícios em lista vertical; cada um com uma lista de séries (carga em kg + repetições), começando com 1 e com quantas mais o usuário adicionar ("Adicionar série" repete os valores da anterior). Cada série pode ser removida.
+  - Cada série é marcada como feita (✓); só as feitas são salvas. Marcar exige repetições (1–999); carga vazia vale 0 kg (peso do corpo), aceita vírgula ou ponto (ex.: 22,5).
+  - Séries já feitas continuam editáveis até finalizar.
+  - Ao iniciar, cada exercício sugere as séries da última sessão em que foi feito (valores preenchidos, ainda não marcados); sem histórico, começa com 1 série vazia.
+  - Cronômetro sem pausa, calculado pela hora de início.
+  - Finalizar pede confirmação (mostra séries feitas, tempo e quantas não marcadas serão descartadas). Sem séries feitas, oferece descartar o treino. Voltar pede confirmação e descarta.
+  - O título do treino é copiado para a sessão, para o histórico não mudar se o treino for renomeado ou excluído.
 
 **Pendente**
 - O que significa "marcar o set" (checkbox de um set planejado ou registro direto) [Q11].
