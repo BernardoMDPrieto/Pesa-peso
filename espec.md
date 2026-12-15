@@ -92,6 +92,15 @@ Login/conta, sincronização e backup [Q29], plataformas-alvo [Q28], navegação
 - **[Q2 respondido]** Mídia opcional, uma por exercício: foto (câmera ou galeria), GIF (galeria) ou vídeo (câmera ou galeria). Para não lotar a memória do aparelho, os limites seguem o catálogo (GIFs de 180×180 px, ~94 KB): foto reduzida a 480 px em JPEG (até 300 KB); GIF reduzido a 360 px e 60 quadros (até 1 MB; arquivo de entrada até 10 MB); vídeo de até 15 s e 20 MB, sem recompressão. Arquivos trocados, removidos ou não salvos são apagados.
 - **[Q3 respondido]** O app vem com o catálogo do exercises-dataset (1.324 exercícios, nomes, ativação e descrição em inglês, com GIF de cada execução; mídia © Gym visual — https://gymvisual.com/, crédito exibido no app). O catálogo é gerado por `tool/build_exercise_catalog.dart`. A lista é customizável: o usuário cria, edita e exclui (inclusive os do catálogo).
 - Por enquanto, tocar num exercício abre um detalhe com mídia, ativação e descrição; o gráfico (4.4) entra quando houver sessões.
+- **Músculos trabalhados (mapa do corpo):** cada exercício tem a demarcação dos músculos que atinge, num mapa do corpo (frente e costas) do pacote `muscle_selector`, com 18 grupos:
+  - pescoço, trapézio, ombros, peitoral;
+  - bíceps, tríceps, antebraços;
+  - abdômen, oblíquos;
+  - costas (parte alta), dorsais, lombar;
+  - glúteos, abdutores, adutores;
+  - quadríceps, posteriores da coxa, panturrilhas.
+
+  No cadastro, o usuário marca tocando no mapa ou nos nomes; é opcional. O detalhe do exercício mostra o mapa. No catálogo, os grupos vêm dos músculos-alvo e secundários do dataset; músculos que o mapa não tem, como flexores do quadril e serrátil, ficam só no texto de ativação.
 - A biblioteca é pesquisável por nome ou ativação (sem diferenciar acentos). Na tela de criar treino (4.2), o usuário pesquisa nessa lista e, se não achar, cria o exercício ali mesmo.
 
 **Pendente**
@@ -129,6 +138,7 @@ Login/conta, sincronização e backup [Q29], plataformas-alvo [Q28], navegação
   - Cronômetro sem pausa, calculado pela hora de início.
   - Finalizar pede confirmação (mostra séries feitas, tempo e quantas não marcadas serão descartadas). Sem séries feitas, oferece descartar o treino. Voltar pede confirmação e descarta.
   - O título do treino é copiado para a sessão, para o histórico não mudar se o treino for renomeado ou excluído.
+- **Músculos treinados:** no topo da tela, um mapa do corpo começa vazio. A cada série concluída (✓), os músculos do exercício são preenchidos, com a contagem de séries por músculo (ex.: "Peitoral · 3 séries"). Desmarcar a série desfaz o preenchimento.
 
 **Pendente**
 - O que significa "marcar o set" (checkbox de um set planejado ou registro direto) [Q11].
@@ -147,6 +157,12 @@ Login/conta, sincronização e backup [Q29], plataformas-alvo [Q28], navegação
 **Definido**
 - Exibe as semanas em que o usuário treinou.
 - Para cada dia treinado, informa o **dia da semana** e **qual treino (lista de exercícios)** foi utilizado.
+- **[Implementado, provisório — confirmar Q24 a Q27]** Aba "Calendário":
+  - Os dias são preenchidos automaticamente pelas sessões finalizadas.
+  - A semana vai de segunda a domingo e abre na semana atual. As setas navegam entre as semanas, sem ir para semanas futuras, e "Hoje" volta para a semana atual.
+  - No topo, os 7 dias lado a lado: o dia treinado fica preenchido, hoje fica contornado, e cada treino a mais no mesmo dia aparece como um ponto.
+  - Abaixo, cada dia com os treinos feitos (título, horário, duração e número de séries) ou "Sem treino".
+  - Tocar num treino abre o detalhe da sessão: data, horário, duração, músculos treinados e as séries de cada exercício.
 
 **Pendente**
 - Origem dos dados: automática pelas sessões ou marcação manual [Q24].
@@ -228,18 +244,25 @@ A forma de marcar um dia na tela de semanas depende do [Q24]. Se a marcação fo
 |---|---|
 | Framework | **Flutter** (definido) |
 | Plataformas | [Q28] |
-| Persistência, conta e sincronização | [Q29] |
-| Funcionamento offline | depende do [Q29] |
+| Persistência, conta e sincronização | **[Q29 respondido em parte]** dados salvos só no aparelho (SQLite via Drift); sem conta, sincronização ou backup por enquanto. Exportação ainda em aberto. |
+| Funcionamento offline | **Totalmente offline** (nada usa internet) |
 | Idioma e tema | [Q31] |
 | Sessão em segundo plano | [Q16] |
 
 ## 8. Stack técnica
 
-Ainda não decidida [Q32]. Sugestão para avaliar, **não adotada**:
+Parcialmente decidida [Q32]. **Adotados:** Drift (SQLite) como banco local; image_picker, video_player e path_provider para mídia; muscle_selector para o mapa do corpo. Os demais itens seguem como sugestão.
+
+**Banco local (`lib/data/database/app_database.dart`):**
+- **O que fica no banco:** guarda só o que é do usuário: exercícios criados, exercícios do catálogo editados ou excluídos, treinos (com a ordem dos exercícios) e sessões com as séries.
+- **O catálogo não vai para o banco:** ele continua vindo dos assets, e as alterações do usuário são aplicadas por cima ao abrir o app.
+- **Caminhos das mídias:** os caminhos das mídias do usuário são gravados relativos à pasta do app.
+- **Gravação:** as telas leem os dados da memória, e cada mudança é gravada no banco em seguida, na ordem em que aconteceu.
+- **Código gerado:** depois de mudar as tabelas, rode `dart run build_runner build` para gerar `app_database.g.dart`. Mudanças de esquema exigem subir o `schemaVersion` e escrever a migração.
 
 | Necessidade | Sugestão |
 |---|---|
-| Banco local | Drift (SQLite) |
+| Banco local | Drift (SQLite) — **adotado** |
 | Gerência de estado | Riverpod |
 | Gráficos | fl_chart |
 | Seleção de mídia | image_picker |

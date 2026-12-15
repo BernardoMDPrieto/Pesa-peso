@@ -48,8 +48,8 @@ void main() {
   testWidgets('troca de aba pela barra inferior', (tester) async {
     await tester.pumpWidget(_app());
 
-    await tester.tap(find.text('Semanas'));
+    await tester.tap(find.text('Calendário'));
     await tester.pumpAndSettle();
-    expect(find.text('Os dias treinados aparecerão aqui.'), findsOneWidget);
+    expect(find.text('Nenhum treino nesta semana'), findsOneWidget);
   });
 }

@@ -1,4 +1,5 @@
 import 'exercise_media.dart';
+import 'muscle_group.dart';
 
 /// Exercício da biblioteca do usuário (RN02).
 ///
@@ -11,6 +12,7 @@ class Exercise {
     required this.name,
     required this.activation,
     this.description = '',
+    this.muscles = const {},
     this.media,
     this.thumbnailAsset,
     this.isBuiltIn = false,
@@ -24,6 +26,10 @@ class Exercise {
 
   /// Como executar o exercício; vazia quando o usuário não informou.
   final String description;
+
+  /// Músculos que o exercício trabalha, marcados no mapa do corpo. Vazio
+  /// quando o usuário não marcou nenhum.
+  final Set<MuscleGroup> muscles;
 
   /// Mídia da execução; `null` quando o exercício não tem mídia.
   final ExerciseMedia? media;
@@ -44,6 +50,7 @@ class Exercise {
     String? name,
     String? activation,
     String? description,
+    Set<MuscleGroup>? muscles,
     ExerciseMedia? media,
     bool removeMedia = false,
   }) {
@@ -53,6 +60,7 @@ class Exercise {
       name: name ?? this.name,
       activation: activation ?? this.activation,
       description: description ?? this.description,
+      muscles: muscles ?? this.muscles,
       media: newMedia,
       thumbnailAsset: newMedia == this.media ? thumbnailAsset : null,
       isBuiltIn: isBuiltIn,

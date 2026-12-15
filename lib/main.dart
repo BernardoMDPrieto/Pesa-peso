@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app/theme.dart';
+import 'data/database/app_database.dart';
 import 'data/exercise_catalog.dart';
 import 'data/exercises_repository.dart';
 import 'data/sessions_repository.dart';
@@ -12,17 +13,22 @@ import 'screens/home_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final catalog = await ExerciseCatalog.load(rootBundle);
-  final exercises = ExercisesRepository(catalog);
   final storage = await MediaStorage.open();
-  // Os dados ainda ficam só em memória (Q29): mídias de execuções
-  // anteriores não pertencem a nenhum exercício e são apagadas.
+  // Q29: os dados ficam salvos só no aparelho (SQLite via Drift).
+  final database = AppDatabase.open(mediaDirectory: storage.directory.path);
+  final catalog = await ExerciseCatalog.load(rootBundle);
+  final exercises =
+      ExercisesRepository(await database.loadExercises(catalog), database);
+  final workouts = WorkoutsRepository(await database.loadWorkouts(), database);
+  final sessions = SessionsRepository(await database.loadSessions(), database);
+  // Só depois de carregar o banco: apaga mídias que nenhum exercício usa
+  // (ex.: escolhidas num formulário que não foi salvo).
   await storage.deleteUnreferenced(exercises.userMediaPaths);
 
   runApp(PesaPesoApp(
-    workouts: WorkoutsRepository(),
+    workouts: workouts,
     exercises: exercises,
-    sessions: SessionsRepository(),
+    sessions: sessions,
     mediaService: DeviceMediaService(storage),
   ));
 }

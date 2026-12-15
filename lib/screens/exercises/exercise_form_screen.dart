@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/exercises_repository.dart';
 import '../../domain/exercise.dart';
 import '../../domain/exercise_media.dart';
+import '../../domain/muscle_group.dart';
 import '../../media/exercise_media_service.dart';
 import '../../media/media_limits.dart';
+import '../widgets/muscle_map.dart';
 import 'widgets/exercise_media_view.dart';
 
 /// Criar / editar exercício.
@@ -42,6 +44,9 @@ class _ExerciseFormScreenState extends State<ExerciseFormScreen> {
 
   /// Mídia exibida no formulário (a que será salva).
   ExerciseMedia? _media;
+
+  /// Músculos marcados no mapa do corpo.
+  late Set<MuscleGroup> _muscles = {...?widget.exercise?.muscles};
 
   /// Arquivos escolhidos nesta tela: os que não forem salvos são apagados.
   final List<ExerciseMedia> _pickedHere = [];
@@ -129,6 +134,7 @@ class _ExerciseFormScreenState extends State<ExerciseFormScreen> {
         name: _nameController.text.trim(),
         activation: _activationController.text.trim(),
         description: _descriptionController.text.trim(),
+        muscles: Set.unmodifiable(_muscles),
         media: _media,
         removeMedia: _media == null,
       );
@@ -143,6 +149,7 @@ class _ExerciseFormScreenState extends State<ExerciseFormScreen> {
         name: _nameController.text,
         activation: _activationController.text,
         description: _descriptionController.text,
+        muscles: _muscles,
         media: _media,
       );
     }
@@ -191,8 +198,12 @@ class _ExerciseFormScreenState extends State<ExerciseFormScreen> {
       ),
       body: Form(
         key: _formKey,
-        child: ListView(
+        // Coluna (e não ListView): todos os campos ficam montados, então a
+        // validação alcança até os que estão fora da tela.
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+          child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _MediaSection(
               media: _media,
@@ -226,7 +237,12 @@ class _ExerciseFormScreenState extends State<ExerciseFormScreen> {
               ),
               validator: (v) => _validateRequired(v, 'a ativação'),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 24),
+            _MuscleSection(
+              selected: _muscles,
+              onChanged: (muscles) => setState(() => _muscles = muscles),
+            ),
+            const SizedBox(height: 24),
             TextFormField(
               controller: _descriptionController,
               textCapitalization: TextCapitalization.sentences,
@@ -246,8 +262,58 @@ class _ExerciseFormScreenState extends State<ExerciseFormScreen> {
               label: Text(_isEditing ? 'Salvar alterações' : 'Criar exercício'),
             ),
           ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+/// Músculos trabalhados (opcional): toque no mapa do corpo ou nos nomes.
+class _MuscleSection extends StatelessWidget {
+  const _MuscleSection({required this.selected, required this.onChanged});
+
+  final Set<MuscleGroup> selected;
+  final ValueChanged<Set<MuscleGroup>> onChanged;
+
+  void _toggle(MuscleGroup group) {
+    final next = {...selected};
+    if (!next.remove(group)) next.add(group);
+    onChanged(next);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('Músculos trabalhados (opcional)',
+            style: theme.textTheme.titleSmall),
+        const SizedBox(height: 4),
+        Text(
+          'Toque nos músculos do corpo ou nos nomes abaixo. Eles são '
+          'preenchidos na tela do treino a cada série concluída.',
+          style: theme.textTheme.bodySmall
+              ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+        ),
+        const SizedBox(height: 12),
+        MuscleMap(selected: selected, onChanged: onChanged),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final group in MuscleGroup.values)
+              FilterChip(
+                label: Text(group.label),
+                selected: selected.contains(group),
+                visualDensity: VisualDensity.compact,
+                onSelected: (_) => _toggle(group),
+              ),
+          ],
+        ),
+      ],
     );
   }
 }

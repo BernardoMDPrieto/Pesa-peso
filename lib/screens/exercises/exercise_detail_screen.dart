@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/exercises_repository.dart';
 import '../../domain/exercise.dart';
 import '../../media/exercise_media_service.dart';
+import '../widgets/muscle_map.dart';
 import 'exercise_form_screen.dart';
 import 'widgets/exercise_media_view.dart';
 
@@ -64,6 +65,20 @@ class ExerciseDetailScreen extends StatelessWidget {
                 const SizedBox(height: 24),
               ],
               _Section(title: 'Ativação', text: exercise.activation),
+              const SizedBox(height: 24),
+              Text('Músculos trabalhados',
+                  style: theme.textTheme.titleSmall
+                      ?.copyWith(color: theme.colorScheme.primary)),
+              const SizedBox(height: 8),
+              if (exercise.muscles.isNotEmpty) ...[
+                MuscleMap(selected: exercise.muscles),
+                const SizedBox(height: 8),
+              ],
+              MuscleChips(
+                selected: exercise.muscles,
+                emptyText: 'Nenhum músculo marcado. Edite o exercício '
+                    'para marcar no mapa do corpo.',
+              ),
               const SizedBox(height: 24),
               _Section(
                 title: 'Descrição',

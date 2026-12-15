@@ -2,18 +2,32 @@ import 'package:flutter/foundation.dart';
 
 import '../domain/exercise.dart';
 import '../domain/exercise_media.dart';
+import '../domain/muscle_group.dart';
+import 'database/app_database.dart';
+import 'database/write_queue.dart';
 
-/// Biblioteca de exercícios em memória: começa com o catálogo e pode ser
-/// customizada (criar, editar e excluir).
+/// Biblioteca de exercícios: começa com o catálogo e pode ser customizada
+/// (criar, editar e excluir).
 ///
-/// Persistência (Q29) e stack de banco/estado (Q32) ainda não foram
-/// definidas; esta classe isola as telas dessa decisão.
+/// Mantém a lista em memória (as telas leem na hora) e, com [database],
+/// grava cada mudança no banco do aparelho. Sem banco (testes), fica só em
+/// memória.
 class ExercisesRepository extends ChangeNotifier {
-  ExercisesRepository([List<Exercise> initial = const []])
-      : _exercises = List.of(initial);
+  ExercisesRepository([List<Exercise> initial = const [], this.database])
+    : _exercises = List.of(initial);
 
+  final AppDatabase? database;
+  final _writes = WriteQueue();
   final List<Exercise> _exercises;
   int _sequence = 0;
+
+  /// Completa quando as mudanças já foram gravadas no banco.
+  Future<void> flush() => _writes.flush();
+
+  void _persist(String description, Future<void> Function(AppDatabase) write) {
+    final db = database;
+    if (db != null) _writes.add(description, () => write(db));
+  }
 
   // O catálogo tem mais de mil itens: ordenação e chaves de busca ficam em
   // cache e são refeitas só quando a lista muda.
@@ -23,16 +37,15 @@ class ExercisesRepository extends ChangeNotifier {
   /// Todos os exercícios, em ordem alfabética.
   List<Exercise> get all {
     return _sortedCache ??= List.unmodifiable(
-      List.of(_exercises)
-        ..sort((a, b) => _sortKey(a).compareTo(_sortKey(b))),
+      List.of(_exercises)..sort((a, b) => _sortKey(a).compareTo(_sortKey(b))),
     );
   }
 
   /// Caminhos dos arquivos de mídia do usuário em uso pela biblioteca.
   Set<String> get userMediaPaths => {
-        for (final e in _exercises)
-          if (e.media case final media? when media.isUserFile) media.path,
-      };
+    for (final e in _exercises)
+      if (e.media case final media? when media.isUserFile) media.path,
+  };
 
   Exercise? byId(String id) {
     for (final exercise in _exercises) {
@@ -44,8 +57,10 @@ class ExercisesRepository extends ChangeNotifier {
   /// Pesquisa por nome ou ativação, sem diferenciar maiúsculas nem acentos.
   /// Todos os termos digitados precisam aparecer.
   List<Exercise> search(String query) {
-    final terms =
-        normalize(query).split(' ').where((t) => t.isNotEmpty).toList();
+    final terms = normalize(query)
+        .split(' ')
+        .where((t) => t.isNotEmpty)
+        .toList();
     if (terms.isEmpty) return all;
     return all.where((exercise) {
       final haystack = _searchKey(exercise);
@@ -56,14 +71,16 @@ class ExercisesRepository extends ChangeNotifier {
   /// `true` se já existe outro exercício com este nome.
   bool isNameTaken(String name, {String? exceptId}) {
     final normalized = normalize(name);
-    return _exercises
-        .any((e) => e.id != exceptId && normalize(e.name) == normalized);
+    return _exercises.any(
+      (e) => e.id != exceptId && normalize(e.name) == normalized,
+    );
   }
 
   Exercise add({
     required String name,
     required String activation,
     String description = '',
+    Set<MuscleGroup> muscles = const {},
     ExerciseMedia? media,
   }) {
     final created = Exercise(
@@ -71,10 +88,12 @@ class ExercisesRepository extends ChangeNotifier {
       name: name.trim(),
       activation: activation.trim(),
       description: description.trim(),
+      muscles: Set.unmodifiable(muscles),
       media: media,
     );
     _exercises.add(created);
     _changed();
+    _persist('o exercício', (db) => db.saveExercise(created));
     return created;
   }
 
@@ -84,10 +103,11 @@ class ExercisesRepository extends ChangeNotifier {
     _exercises[index] = exercise;
     _searchKeys.remove(exercise.id);
     _changed();
+    _persist('o exercício', (db) => db.saveExercise(exercise));
   }
 
-  // Q5 (efeito em treinos e histórico) ainda em aberto: hoje não há
-  // histórico gravado, então a exclusão remove apenas da biblioteca.
+  // Q5 ainda em aberto: a exclusão remove só da biblioteca. Os treinos
+  // deixam de mostrar o exercício e o histórico mostra "Exercício excluído".
   /// Remove o exercício e o devolve, para quem chamou apagar a mídia.
   Exercise? remove(String id) {
     final index = _exercises.indexWhere((e) => e.id == id);
@@ -95,6 +115,7 @@ class ExercisesRepository extends ChangeNotifier {
     final removed = _exercises.removeAt(index);
     _searchKeys.remove(id);
     _changed();
+    _persist('a exclusão do exercício', (db) => db.deleteExercise(removed));
     return removed;
   }
 

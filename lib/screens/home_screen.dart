@@ -4,11 +4,11 @@ import '../data/exercises_repository.dart';
 import '../data/sessions_repository.dart';
 import '../data/workouts_repository.dart';
 import '../media/exercise_media_service.dart';
-import 'coming_soon_screen.dart';
+import 'calendar/calendar_screen.dart';
 import 'exercises/exercises_screen.dart';
 import 'workouts/workouts_screen.dart';
 
-/// Tela inicial: barra inferior com Treinos, Exercícios e Semanas,
+/// Tela inicial: barra inferior com Treinos, Exercícios e Calendário,
 /// abrindo em Treinos (Q30).
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
@@ -47,10 +47,9 @@ class _HomeScreenState extends State<HomeScreen> {
             exercises: widget.exercises,
             mediaService: widget.mediaService,
           ),
-          const ComingSoonScreen(
-            title: 'Semanas',
-            icon: Icons.calendar_month,
-            message: 'Os dias treinados aparecerão aqui.',
+          CalendarScreen(
+            sessions: widget.sessions,
+            exercises: widget.exercises,
           ),
         ],
       ),
@@ -71,7 +70,7 @@ class _HomeScreenState extends State<HomeScreen> {
           NavigationDestination(
             icon: Icon(Icons.calendar_month_outlined),
             selectedIcon: Icon(Icons.calendar_month),
-            label: 'Semanas',
+            label: 'Calendário',
           ),
         ],
       ),

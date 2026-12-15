@@ -65,6 +65,10 @@ Future<void> _pickMedia(WidgetTester tester, String optionLabel) async {
 
 /// Rola até o texto (ex.: botão no fim do formulário) e toca nele.
 Future<void> _tapText(WidgetTester tester, String text) async {
+  // Ao digitar, o campo rola até o cursor (animação curta): espera ela
+  // terminar e solta o foco antes de rolar até o alvo.
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tester.pumpAndSettle();
   await tester.ensureVisible(find.text(text));
   await tester.pumpAndSettle();
   await tester.tap(find.text(text));

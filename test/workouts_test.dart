@@ -54,6 +54,10 @@ Future<void> _openApp(
 }
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
+  // Ao digitar, o campo rola até o cursor (animação curta): espera ela
+  // terminar e solta o foco antes de rolar até o alvo.
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tester.pumpAndSettle();
   await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
   await tester.tap(finder);

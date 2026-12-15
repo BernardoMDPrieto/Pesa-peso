@@ -6,9 +6,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/exercises_repository.dart';
 import '../../data/sessions_repository.dart';
 import '../../domain/exercise.dart';
+import '../../domain/muscle_group.dart';
 import '../../domain/workout.dart';
 import '../../domain/workout_session.dart';
 import '../exercises/widgets/exercise_thumbnail.dart';
+import '../widgets/muscle_map.dart';
 
 /// 4.5 Execução de treino: cronômetro desde o início e, para cada
 /// exercício, uma lista vertical de séries (quantas o usuário quiser) com
@@ -100,6 +102,20 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
 
   int get _doneCount =>
       _sets.values.expand((d) => d).where((d) => d.done).length;
+
+  /// Músculos treinados até agora: para cada série concluída, os músculos
+  /// do exercício contam uma série. Começa vazio e acompanha as marcações.
+  Map<MuscleGroup, int> get _trainedMuscles {
+    final trained = <MuscleGroup, int>{};
+    for (final exercise in _exercises) {
+      final done = _sets[exercise.id]!.where((d) => d.done).length;
+      if (done == 0) continue;
+      for (final muscle in exercise.muscles) {
+        trained.update(muscle, (n) => n + done, ifAbsent: () => done);
+      }
+    }
+    return trained;
+  }
 
   Future<void> _finish() async {
     // Séries feitas podem ter sido editadas depois de marcadas.
@@ -241,10 +257,14 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
               )
             : ListView.separated(
                 padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
-                itemCount: _exercises.length,
+                // Primeiro item: músculos treinados; depois, os exercícios.
+                itemCount: _exercises.length + 1,
                 separatorBuilder: (_, _) => const SizedBox(height: 12),
                 itemBuilder: (context, i) {
-                  final exercise = _exercises[i];
+                  if (i == 0) {
+                    return _TrainedMusclesCard(trained: _trainedMuscles);
+                  }
+                  final exercise = _exercises[i - 1];
                   return _ExerciseCard(
                     exercise: exercise,
                     sets: _sets[exercise.id]!,
@@ -574,6 +594,67 @@ class _SetRow extends StatelessWidget {
             onPressed: onRemove,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Músculos treinados na sessão: mapa do corpo preenchido conforme as
+/// séries são concluídas, com quantas séries cada músculo recebeu.
+class _TrainedMusclesCard extends StatelessWidget {
+  const _TrainedMusclesCard({required this.trained});
+
+  final Map<MuscleGroup, int> trained;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.accessibility_new, color: theme.colorScheme.primary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Músculos treinados',
+                    style: theme.textTheme.titleMedium,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            MuscleMap(selected: trained.keys.toSet(), maxWidth: 300),
+            const SizedBox(height: 8),
+            if (trained.isEmpty)
+              Text(
+                'Conclua uma série (✓) para marcar os músculos do exercício.',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              )
+            else
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final muscle in MuscleGroup.sorted(trained.keys))
+                    Chip(
+                      visualDensity: VisualDensity.compact,
+                      label: Text(
+                        '${muscle.label} · ${_plural(trained[muscle]!, 'série', 'séries')}',
+                      ),
+                    ),
+                ],
+              ),
+          ],
+        ),
       ),
     );
   }

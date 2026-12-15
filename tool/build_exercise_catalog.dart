@@ -4,7 +4,8 @@
 //   dart run tool/build_exercise_catalog.dart exercises-dataset-main
 //
 // Saída:
-//   assets/exercises/catalog.json  nome, ativação, descrição (inglês) e mídia
+//   assets/exercises/catalog.json  nome, ativação, descrição (inglês), mídia
+//                                  e grupos musculares do mapa do corpo
 //   assets/exercises/gifs/         GIFs 180×180 da execução
 //   assets/exercises/thumbs/       miniaturas JPG 180×180 (lista)
 //
@@ -13,6 +14,56 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
+import 'package:pesa_peso/domain/muscle_group.dart';
+
+/// Músculos do dataset (alvo e secundários) → grupos do mapa do corpo.
+/// Os que não aparecem no mapa (sistema cardiovascular, flexores do
+/// quadril, serrátil, tornozelos, pés, mãos, canelas) ficam só no texto
+/// de ativação.
+const _datasetMuscles = <String, MuscleGroup>{
+  'abs': MuscleGroup.abs,
+  'abdominals': MuscleGroup.abs,
+  'lower abs': MuscleGroup.abs,
+  'core': MuscleGroup.abs,
+  'obliques': MuscleGroup.obliques,
+  'pectorals': MuscleGroup.chest,
+  'chest': MuscleGroup.chest,
+  'upper chest': MuscleGroup.chest,
+  'delts': MuscleGroup.shoulders,
+  'deltoids': MuscleGroup.shoulders,
+  'rear deltoids': MuscleGroup.shoulders,
+  'shoulders': MuscleGroup.shoulders,
+  'rotator cuff': MuscleGroup.shoulders,
+  'biceps': MuscleGroup.biceps,
+  'brachialis': MuscleGroup.biceps,
+  'triceps': MuscleGroup.triceps,
+  'forearms': MuscleGroup.forearms,
+  'wrists': MuscleGroup.forearms,
+  'wrist flexors': MuscleGroup.forearms,
+  'wrist extensors': MuscleGroup.forearms,
+  'grip muscles': MuscleGroup.forearms,
+  'traps': MuscleGroup.trapezius,
+  'trapezius': MuscleGroup.trapezius,
+  'levator scapulae': MuscleGroup.trapezius,
+  'upper back': MuscleGroup.upperBack,
+  'rhomboids': MuscleGroup.upperBack,
+  'back': MuscleGroup.upperBack,
+  'lats': MuscleGroup.lats,
+  'latissimus dorsi': MuscleGroup.lats,
+  'spine': MuscleGroup.lowerBack,
+  'lower back': MuscleGroup.lowerBack,
+  'glutes': MuscleGroup.glutes,
+  'abductors': MuscleGroup.abductors,
+  'adductors': MuscleGroup.adductors,
+  'inner thighs': MuscleGroup.adductors,
+  'groin': MuscleGroup.adductors,
+  'quads': MuscleGroup.quads,
+  'quadriceps': MuscleGroup.quads,
+  'hamstrings': MuscleGroup.hamstrings,
+  'calves': MuscleGroup.calves,
+  'soleus': MuscleGroup.calves,
+  'sternocleidomastoid': MuscleGroup.neck,
+};
 
 void main(List<String> args) {
   if (args.length != 1) {
@@ -45,7 +96,7 @@ void main(List<String> args) {
 
   final usedNames = <String>{};
   final catalog = <Map<String, Object?>>[];
-  var missingGifs = 0, missingThumbs = 0;
+  var missingGifs = 0, missingThumbs = 0, withoutMuscles = 0;
 
   for (final record in records) {
     final id = record['id'] as String;
@@ -66,6 +117,11 @@ void main(List<String> args) {
         .fold<List<String>>([], (list, m) => list.contains(m) ? list : [...list, m])
         .join(', ');
 
+    final groups = MuscleGroup.sorted({
+      for (final m in muscles) ?_datasetMuscles[m.trim().toLowerCase()],
+    });
+    if (groups.isEmpty) withoutMuscles++;
+
     final gifName = p.basename(record['gif_url'] as String);
     final thumbName = p.basename(record['image'] as String);
     final hasGif = _copyFirst(gifSources, gifName, gifDir.path);
@@ -78,6 +134,7 @@ void main(List<String> args) {
       'name': name,
       'activation': _capitalize(activation),
       'description': ((record['instructions'] as Map)['en'] as String).trim(),
+      'muscles': [for (final g in groups) g.name],
       if (hasGif) 'gif': gifName,
       if (hasThumb) 'thumb': thumbName,
     });
@@ -86,7 +143,8 @@ void main(List<String> args) {
   File(p.join(outDir.path, 'catalog.json'))
       .writeAsStringSync(jsonEncode(catalog));
   stdout.writeln('${catalog.length} exercícios; '
-      'sem GIF: $missingGifs; sem miniatura: $missingThumbs');
+      'sem GIF: $missingGifs; sem miniatura: $missingThumbs; '
+      'sem músculo no mapa: $withoutMuscles');
 }
 
 bool _copyFirst(List<String> sourceDirs, String fileName, String targetDir) {

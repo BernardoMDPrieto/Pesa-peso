@@ -1,17 +1,25 @@
 import 'package:flutter/foundation.dart';
 
 import '../domain/workout_session.dart';
+import 'database/app_database.dart';
+import 'database/write_queue.dart';
 
-/// Sessões finalizadas, em memória.
+/// Sessões finalizadas (histórico de treinos).
 ///
-/// Persistência (Q29) ainda não foi definida; esta classe isola as telas
-/// dessa decisão.
+/// Mantém a lista em memória (as telas leem na hora) e, com [database],
+/// grava cada sessão no banco do aparelho. Sem banco (testes), fica só em
+/// memória.
 class SessionsRepository extends ChangeNotifier {
-  SessionsRepository([List<WorkoutSession> initial = const []])
+  SessionsRepository([List<WorkoutSession> initial = const [], this.database])
     : _sessions = List.of(initial);
 
+  final AppDatabase? database;
+  final _writes = WriteQueue();
   final List<WorkoutSession> _sessions;
   int _sequence = 0;
+
+  /// Completa quando as mudanças já foram gravadas no banco.
+  Future<void> flush() => _writes.flush();
 
   /// Sessões da mais antiga para a mais recente.
   List<WorkoutSession> get all => List.unmodifiable(_sessions);
@@ -35,6 +43,10 @@ class SessionsRepository extends ChangeNotifier {
       ..add(session)
       ..sort((a, b) => a.startedAt.compareTo(b.startedAt));
     notifyListeners();
+    final db = database;
+    if (db != null) {
+      _writes.add('o treino feito', () => db.saveSession(session));
+    }
     return session;
   }
 
